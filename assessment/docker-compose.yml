@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  flask:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flask_app
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_ENV=development
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
+    ports:
+      - "5000:5000"
+    depends_on:
+      - localstack
+    networks:
+      - localstack_network
+    volumes:
+      - ./app:/app
+
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    environment:
+      - SERVICES=s3,dynamodb
+      - DEFAULT_REGION=us-east-1
+      - DATA_DIR=/tmp/localstack/data
+    ports:
+      - "4566:4566"
+      - "4510:4510"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "/tmp/localstack:/tmp/localstack"  # Persist LocalStack state
+    networks:
+      - localstack_network
+
+networks:
+  localstack_network:
+    driver: bridge
